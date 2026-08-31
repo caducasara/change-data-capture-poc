@@ -1,0 +1,17 @@
+services:
+  connect:
+    image: debezium/connect:2.7
+    container_name: connect
+    ports:
+      - "${CONNECT_PORT}:8083"
+    environment:
+      - BOOTSTRAP_SERVERS=kafka:9092
+      - GROUP_ID=${CONNECT_GROUP_ID}
+      - CONFIG_STORAGE_TOPIC=my_connect_configs
+      - OFFSET_STORAGE_TOPIC=my_connect_offsets
+      - STATUS_STORAGE_TOPIC=my_connect_statuses
+    depends_on:
+      - kafka
+      - sqlserver   # definido em docker/database.yml — funciona pois o "include" faz o merge de tudo antes de subir
+    networks:
+      - debezium-net

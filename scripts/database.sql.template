@@ -1,0 +1,61 @@
+-- ============================================================
+-- 1. Criar o banco de dados
+-- ============================================================
+CREATE DATABASE change_data_capture;
+GO
+
+USE change_data_capture;
+GO
+
+-- ============================================================
+-- 2. Habilitar CDC (Change Data Capture) no nível do banco
+--    Isso cria as estruturas internas que o SQL Server usa
+--    para registrar mudanças (é isso que o Debezium lê).
+-- ============================================================
+EXEC sys.sp_cdc_enable_db;
+GO
+
+-- ============================================================
+-- 3. Criar a tabela "user"
+-- ============================================================
+CREATE TABLE dbo.[user] (
+    id        INT IDENTITY(1,1) PRIMARY KEY,
+    nome      VARCHAR(100) NOT NULL,
+    sobrenome VARCHAR(100) NOT NULL,
+    email     VARCHAR(150) NOT NULL,
+    celular   VARCHAR(20)  NULL
+);
+GO
+
+-- ============================================================
+-- 4. Criar a tabela "out_box_user"
+--    Essa é a tabela que o Debezium vai monitorar.
+--    A aplicação NUNCA publica direto no Kafka: ela grava
+--    aqui, na mesma transação que grava o "user", e o
+--    Debezium se encarrega de publicar no Kafka depois.
+-- ============================================================
+CREATE TABLE dbo.out_box_user (
+    id         INT IDENTITY(1,1) PRIMARY KEY,
+    id_user    INT NOT NULL,
+    payload    NVARCHAR(MAX) NOT NULL,   -- JSON que será enviado ao Kafka
+    status     VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    created_at DATETIME2 DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT FK_outbox_user FOREIGN KEY (id_user) REFERENCES dbo.[user](id)
+);
+GO
+
+-- ============================================================
+-- 5. Habilitar CDC apenas na tabela out_box_user
+--    (não precisamos capturar mudanças na tabela "user" nesse POC)
+-- ============================================================
+EXEC sys.sp_cdc_enable_table
+    @source_schema        = N'dbo',
+    @source_name          = N'out_box_user',
+    @role_name            = NULL,
+    @supports_net_changes = 0;
+GO
+
+-- Conferir se o CDC ficou habilitado corretamente
+SELECT name, is_cdc_enabled FROM sys.databases WHERE name = 'change_data_capture';
+SELECT name, is_tracked_by_cdc FROM sys.tables WHERE name = 'out_box_user';
+GO

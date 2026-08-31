@@ -1,0 +1,16 @@
+# Arquivo principal — fica na raiz para facilitar a execução (docker compose up -d).
+# Cada serviço está definido em docker/<nome>.yml e é importado aqui via "include".
+# Requer Docker Compose v2.20+ (rode "docker compose version" para conferir).
+
+include:
+  - docker/database.yml
+  - docker/kafka.yml
+  - docker/connect.yml
+  - docker/kafka-ui.yml
+
+networks:
+  debezium-net:
+    driver: bridge
+
+volumes:
+  sqlserver_data:
