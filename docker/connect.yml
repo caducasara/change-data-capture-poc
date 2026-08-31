@@ -1,6 +1,6 @@
 services:
   connect:
-    image: debezium/connect:2.7
+    image: debezium/connect:2.7.3.Final
     container_name: connect
     ports:
       - "${CONNECT_PORT}:8083"

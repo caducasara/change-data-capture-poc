@@ -1,6 +1,6 @@
 services:
   zookeeper:
-    image: debezium/zookeeper:2.7
+    image: debezium/zookeeper:2.7.3.Final
     container_name: zookeeper
     ports:
       - "${ZOOKEEPER_PORT}:2181"
@@ -10,7 +10,7 @@ services:
       - debezium-net
 
   kafka:
-    image: debezium/kafka:2.7
+    image: debezium/kafka:2.7.3.Final
     container_name: kafka
     ports:
       - "${KAFKA_PORT}:9092"
