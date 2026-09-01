@@ -1,10 +1,10 @@
 -- ============================================================
 -- 1. Criar o banco de dados
 -- ============================================================
-CREATE DATABASE change_data_capture;
+CREATE DATABASE ${MSSQL_DATABASE};
 GO
 
-USE change_data_capture;
+USE ${MSSQL_DATABASE};
 GO
 
 -- ============================================================
@@ -56,6 +56,6 @@ EXEC sys.sp_cdc_enable_table
 GO
 
 -- Conferir se o CDC ficou habilitado corretamente
-SELECT name, is_cdc_enabled FROM sys.databases WHERE name = 'change_data_capture';
+SELECT name, is_cdc_enabled FROM sys.databases WHERE name = '${MSSQL_DATABASE}';
 SELECT name, is_tracked_by_cdc FROM sys.tables WHERE name = 'out_box_user';
 GO

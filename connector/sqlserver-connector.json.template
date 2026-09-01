@@ -9,7 +9,7 @@
     "database.password": "${MSSQL_SA_PASSWORD}",
     "database.encrypt": "false",
 
-    "database.names": "change-data-capture-poc",
+    "database.names": "${MSSQL_DATABASE}",
     "topic.prefix": "${DEBEZIUM_TOPIC_PREFIX}",
 
     "table.include.list": "dbo.out_box_user",
