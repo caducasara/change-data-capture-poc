@@ -20,6 +20,6 @@ echo "Executando script de inicialização no banco ${MSSQL_DATABASE}..."
 
 docker exec -i sqlserver //opt/mssql-tools18/bin/sqlcmd \
   -S localhost -U sa -P "${MSSQL_SA_PASSWORD}" -C \
-  < database.sql
+  < scripts/database.sql
 
 echo "Banco e tabelas criados com sucesso."
