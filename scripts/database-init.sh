@@ -14,11 +14,11 @@ set -a
 source .env
 set +a
 
-envsubst < database.sql.template > database.sql
+envsubst < scripts/database.sql.template > database.sql
 
 echo "Executando script de inicialização no banco ${MSSQL_DATABASE}..."
 
-docker exec -i sqlserver /opt/mssql-tools18/bin/sqlcmd \
+docker exec -i sqlserver //opt/mssql-tools18/bin/sqlcmd \
   -S localhost -U sa -P "${MSSQL_SA_PASSWORD}" -C \
   < database.sql
 
