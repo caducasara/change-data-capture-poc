@@ -22,3 +22,9 @@ lerna-debug.log*
 # temp directory
 .temp
 .tmp
+
+
+# files
+
+/scripts/database.sql
+/connector/sqlserver-connector.json
