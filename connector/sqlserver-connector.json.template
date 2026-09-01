@@ -3,9 +3,9 @@
   "config": {
     "connector.class": "io.debezium.connector.sqlserver.SqlServerConnector",
 
-    "database.hostname": "sqlserver",
-    "database.port": "1433",
-    "database.user": "sa",
+    "database.hostname": "${MSSQL_HOSTNAME}",
+    "database.port": "${MSSQL_PORT}",
+    "database.user": "${MSSQL_USER}",
     "database.password": "${MSSQL_SA_PASSWORD}",
     "database.encrypt": "false",
 
