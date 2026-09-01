@@ -14,7 +14,7 @@ set -a
 source .env
 set +a
 
-envsubst < scripts/database.sql.template > database.sql
+envsubst < scripts/database.sql.template > scripts/database.sql
 
 echo "Executando script de inicialização no banco ${MSSQL_DATABASE}..."
 
