@@ -147,7 +147,7 @@ saber que o Kafka existe.
 - [ ] **Snapshot inicial**: se a tabela já tiver dados quando o conector for criado, o
   Debezium faz um "snapshot" inicial — vale observar esse comportamento também.
 
-## 10. Comandos úteis
+## 9. Comandos úteis
 
 ```bash
 # Ver status de todos os containers
