@@ -24,30 +24,13 @@ Aplicação  --(transação única)-->  [user] + [out_box_user]
                                         Kafka topic: poc.dbo.out_box_user
 ```
 
-## 2. Estrutura do projeto
-
-```
-change-data-capture-poc/
-├── docker/
-    └── connect.yml
-    └── database.yml
-    └── kafka-ui.yml
-    └── kafka.yml
-├── scripts/
-│   └── database.sql
-├── connector/
-│   └── sqlserver-connector.json.template
-├── docker-compose.yml
-└── README.md
-```
-
-## 3. Pré-requisitos
+## 2. Pré-requisitos
 
 - Docker e Docker Compose instalados
 - Pelo menos 4GB de RAM livres (SQL Server + Kafka + Zookeeper + Connect consomem bastante)
 - Um cliente para rodar SQL (Azure Data Studio, DBeaver, ou o próprio `sqlcmd` via container)
 
-## 4. Passo 1 — Subir os containers
+## 3. Passo 1 — Subir os containers
 
 Na raiz do projeto:
 
@@ -65,46 +48,24 @@ Isso sobe 5 containers:
 | `connect`   | Kafka Connect com o plugin do Debezium já instalado |
 | `kafka-ui`  | Interface web para ver tópicos e mensagens (http://localhost:8080) |
 
-Espere ~30-60 segundos para o SQL Server terminar de iniciar antes do próximo passo.
 Verifique com:
 
 ```bash
 docker logs sqlserver --tail 20
 ```
 
-## 5. Passo 2 — Criar o banco, as tabelas e habilitar o CDC
+## 4. Passo 2 — Criar o banco, as tabelas e habilitar o CDC
 
 O CDC do SQL Server precisa ser habilitado explicitamente (banco + tabela), por isso
 não dá pra só "criar a tabela" — é um passo separado e importante.
 
-Execute o script `init-scripts/01-init.sql` dentro do container:
+Execute o script `scripts/database-init.sh`;
 
-```bash
-docker exec -i sqlserver /opt/mssql-tools18/bin/sqlcmd \
-  -S localhost -U sa -P 'YourStrong!Passw0rd' -C \
-  < init-scripts/01-init.sql
-```
+## 5. Passo 3 — Registrar o conector Debezium
 
-> Se seu container usar uma versão mais antiga da imagem, o caminho pode ser
-> `/opt/mssql-tools/bin/sqlcmd` (sem o `18`) e sem a flag `-C`.
+Com o Kafka Connect rodando (container `connect`), execute o script:
 
-O script faz, em ordem:
-1. `CREATE DATABASE PocDebezium`
-2. `EXEC sys.sp_cdc_enable_db` — liga o CDC no banco
-3. Cria a tabela `user` (id, nome, sobrenome, email, celular)
-4. Cria a tabela `out_box_user` (id, id_user, payload, status)
-5. `EXEC sys.sp_cdc_enable_table` — liga o CDC **só** na tabela `out_box_user`,
-   que é a única que precisamos capturar
-
-## 6. Passo 3 — Registrar o conector Debezium
-
-Com o Kafka Connect rodando (container `connect`), registramos o conector via REST API:
-
-```bash
-curl -X POST http://localhost:8083/connectors \
-  -H "Content-Type: application/json" \
-  -d @connector/sqlserver-outbox-connector.json
-```
+Execute o script `scripts/register-connector.sh`;
 
 Verifique se ficou no status `RUNNING`:
 
@@ -122,13 +83,13 @@ O que essa configuração faz, campo a campo:
 O Debezium vai criar automaticamente o tópico Kafka `poc.dbo.out_box_user`
 (padrão: `<topic.prefix>.<schema>.<tabela>`).
 
-## 7. Passo 4 — Testar: inserir dados e ver o evento chegar no Kafka
+## 6. Passo 4 — Testar: inserir dados e ver o evento chegar no Kafka
 
 Insira um usuário e, na mesma "transação lógica", um registro na tabela outbox
 simulando o que sua aplicação faria:
 
 ```sql
-USE PocDebezium;
+USE NOME_DO_BANCO_CRIADO;
 
 INSERT INTO dbo.[user] (nome, sobrenome, email, celular)
 VALUES ('João', 'Silva', 'joao@teste.com', '51999999999');
@@ -157,7 +118,7 @@ Você verá um JSON grande do Debezium contendo `before`, `after`, `source` e `o
 Também dá pra visualizar tudo isso de forma mais amigável no Kafka UI:
 **http://localhost:8080**
 
-## 8. Passo 5 — Entendendo o que aconteceu
+## 7. Passo 5 — Entendendo o que aconteceu
 
 1. Você inseriu uma linha em `out_box_user`
 2. O SQL Server registrou isso no transaction log
@@ -171,19 +132,19 @@ Nenhuma linha de código de aplicação foi necessária para publicar no Kafka �
 o ponto central do Debezium: capturar mudanças "de fora", sem a aplicação precisar
 saber que o Kafka existe.
 
-## 9. Próximos passos (para você evoluir a POC)
+## 8. Próximos passos (para evoluir a POC)
 
-- **Outbox Event Router SMT**: o Debezium tem uma transformação pronta
+- [ ] **Outbox Event Router SMT**: o Debezium tem uma transformação pronta
   (`io.debezium.transforms.outbox.EventRouter`) que redireciona o payload da tabela
   outbox para um tópico com o nome do agregado, e usa o `payload` como o próprio
   corpo da mensagem (em vez do envelope completo do Debezium). É o próximo passo
   natural depois de entender o fluxo básico.
-- **Filtrar apenas eventos `PENDING`**: hoje qualquer INSERT na tabela é capturado;
+- [ ] **Filtrar apenas eventos `PENDING`**: hoje qualquer INSERT na tabela é capturado;
   em um cenário real você normalmente só insere na outbox quando quer publicar.
-- **Consumidor real**: escrever um pequeno consumer (Java/Node/Python) que lê o
+- [ ] **Consumidor real**: escrever um pequeno consumer (Java/Node/Python) que lê o
   tópico e processa o evento, simulando um serviço consumidor de verdade.
-- **Testar UPDATE/DELETE**: veja como o Debezium representa cada tipo de operação.
-- **Snapshot inicial**: se a tabela já tiver dados quando o conector for criado, o
+- [ ] **Testar UPDATE/DELETE**: veja como o Debezium representa cada tipo de operação.
+- [ ] **Snapshot inicial**: se a tabela já tiver dados quando o conector for criado, o
   Debezium faz um "snapshot" inicial — vale observar esse comportamento também.
 
 ## 10. Comandos úteis
