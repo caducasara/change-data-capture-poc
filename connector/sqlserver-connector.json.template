@@ -15,6 +15,21 @@
     "table.include.list": "dbo.out_box_user",
 
     "schema.history.internal.kafka.bootstrap.servers": "kafka:9092",
-    "schema.history.internal.kafka.topic": "schema-changes.pocdebezium"
+    "schema.history.internal.kafka.topic": "schema-changes.pocdebezium",
+
+    "transforms": "outbox",
+    "transforms.outbox.type": "io.debezium.transforms.outbox.EventRouter",
+
+    "transforms.outbox.table.field.event.id": "id",
+    "transforms.outbox.table.field.event.key": "id_user",
+    "transforms.outbox.table.field.event.payload": "payload",
+    "transforms.outbox.table.expand.json.payload": "true",
+
+    "transforms.outbox.route.by.field": "status",
+    "transforms.outbox.route.topic.regex": "(.*)",
+    "transforms.outbox.route.topic.replacement": "poc.outbox.event.user",
+
+    "key.converter.schemas.enable": "false",
+    "value.converter.schemas.enable": "false"
   }
 }

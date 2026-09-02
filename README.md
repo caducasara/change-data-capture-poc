@@ -134,7 +134,7 @@ saber que o Kafka existe.
 
 ## 8. Próximos passos (para evoluir a POC)
 
-- [ ] **Outbox Event Router SMT**: o Debezium tem uma transformação pronta
+- [X] **Outbox Event Router SMT**: o Debezium tem uma transformação pronta
   (`io.debezium.transforms.outbox.EventRouter`) que redireciona o payload da tabela
   outbox para um tópico com o nome do agregado, e usa o `payload` como o próprio
   corpo da mensagem (em vez do envelope completo do Debezium). É o próximo passo
